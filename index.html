@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Para Mi Amor ❤️</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+    <style>
+        body { margin: 0; overflow: hidden; background: #0a0000; }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+<script>
+let words = [
+    "FELIZ AÑO 2026", 
+    "ERES MI PERSONA FAVORITA", 
+    "QUIERO ESPERAR...",
+    "CADA AÑO NUEVO",
+    "SIEMPRE A TU LADO ❤️"
+];
+let index = 0;
+let hearts = [];
+
+function setup() {
+    createCanvas(windowWidth, windowHeight);
+    textAlign(CENTER, CENTER);
+    background(0);
+    // Cambiar frase cada 2.5 segundos para que pueda leerse bien
+    setInterval(() => { if(index < words.length) index++; }, 2500);
+}
+
+function draw() {
+    background(15, 10, 15, 30); // Rastro romántico oscuro
+    
+    if (frameCount % 15 == 0) {
+        hearts.push(new HeartFirework(random(width), random(height)));
+    }
+
+    for (let i = hearts.length - 1; i >= 0; i--) {
+        hearts[i].update();
+        hearts[i].show();
+        if (hearts[i].done()) hearts.splice(i, 1);
+    }
+
+    // Mostrar mensaje romántico
+    fill(255, 200, 220);
+    textSize(width / 15);
+    for (let i = 0; i < index; i++) {
+        text(words[i], width / 2, (height / 6) * (i + 1));
+    }
+}
+
+function heartShape(x, y, size) {
+    beginShape();
+    vertex(x, y);
+    bezierVertex(x - size/2, y - size/2, x - size, y + size/3, x, y + size);
+    bezierVertex(x + size, y + size/3, x + size/2, y - size/2, x, y);
+    endShape(CLOSE);
+}
+
+class HeartFirework {
+    constructor(x, y) {
+        this.particles = [];
+        let col = color(random(200, 255), random(50, 100), random(100, 150));
+        let sizeBase = random(5, 15);
+        for (let i = 0; i < 12; i++) {
+            this.particles.push(new Particle(x, y, col, sizeBase));
+        }
+    }
+    update() { for (let p of this.particles) p.update(); }
+    show() { for (let p of this.particles) p.show(); }
+    done() { return this.particles.length > 0 && this.particles[0].alpha <= 0; }
+}
+
+class Particle {
+    constructor(x, y, col, size) {
+        this.pos = createVector(x, y);
+        this.vel = p5.Vector.random2D().mult(random(2, 5));
+        this.alpha = 255;
+        this.color = col;
+        this.size = size;
+    }
+    update() {
+        this.pos.add(this.vel);
+        this.alpha -= 3;
+    }
+    show() {
+        noStroke();
+        fill(red(this.color), green(this.color), blue(this.color), this.alpha);
+        heartShape(this.pos.x, this.pos.y, this.size);
+    }
+}
+</script>
+</body>
+</html>
